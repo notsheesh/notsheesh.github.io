@@ -1,6 +1,7 @@
 const note = (id, date, content, details = {}) => ({ id, date, content, ...details })
 
 export const notes = [
+  note('purgatory', '2026-08-19', '“If I’m self-aware at all, it’s because I’ve paid such a high price for the times that I wasn’t. That this is not virtue. This is just tired of burning in purgatory.” — Robert Downey Jr.'),
   note('racing-driver', '2026-08-17', '“If you no longer go for a gap which exists, you are no longer a racing driver.” — Ayrton Senna'),
   note('curiosity', '2026-07-21', '“Be curious. Read widely. Try new things. What people call intelligence just boils down to curiosity.” — Aaron Swartz'),
   note('gpu', '2026-07-21', '“If you start thinking like a GPU, maybe the GPU will start thinking like you.” — Jerry Tworek'),
