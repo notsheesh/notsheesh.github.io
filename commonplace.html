@@ -46,7 +46,13 @@
 
 <p>Things I want to remember ∩ Things I don't mind the internet knowing<span class="star" data-tip="squadrick">*</span></p>
 
+<div role="tablist" aria-label="Commonplace sections" hidden>
+    <button role="tab" id="tab-quotes" aria-controls="quotes" aria-selected="true">Quotes</button>
+    <button role="tab" id="tab-poems" aria-controls="poems" aria-selected="false" tabindex="-1">Poems</button>
+    <button role="tab" id="tab-notes" aria-controls="notes" aria-selected="false" tabindex="-1">Notes</button>
+</div>
 
+<section id="quotes" role="tabpanel" aria-labelledby="tab-quotes" tabindex="0">
 <p data-date="2026-11-07">Just don’t do anything I would do. And definitely don’t do anything I wouldn’t do. There’s a little gray area in there, and that’s where you operate. <span class="attribution">Tony Stark, Spider-Man: Homecoming (2017)</span></p>
 
 <p data-date="2026-10-30">Know what’s true and do what’s right. <span class="attribution">Paras Chopra</span></p>
@@ -72,8 +78,6 @@
 <p data-date="2026-06-28">Simple, clear purpose and principles give rise to complex, intelligent behavior. Complex rules and regulations give rise to simple, stupid behavior. <span class="attribution">Dee Hock</span></p>
 
 <p data-date="2026-06-28">The most valuable of all education is the ability to make yourself do the thing you have to do, when it has to be done, whether you like it or not. <span class="attribution">Aldous Huxley</span></p>
-
-<p data-date="2026-06-28" lang="hi">युद्ध नहीं जिनके जीवन में, वे भी बहुत अभागे होंगे। या तो प्रण को तोड़ा होगा, या फिर रण से भागे होंगे॥ <span class="attribution">डॉ. अर्जुन सिसोदिया</span></p>
 
 <p data-date="2026-06-07">The more you think about what the B in B-tree means, the better you understand B-trees. <span class="attribution">Rudolf Bayer</span></p>
 
@@ -125,6 +129,17 @@ The best way to predict the future is to invent it. <span class="attribution">Al
 
 <p data-date="2022-10-22">Experts are fake, smart generalists rule the world, everything is designed by people no smarter than you, and courage is in shorter supply than genius <span class="attribution">roon</span></p>
 
+</section>
+
+<section id="poems" role="tabpanel" aria-labelledby="tab-poems" tabindex="0" hidden>
+    <p data-date="2026-06-28" lang="hi">युद्ध नहीं जिनके जीवन में, वे भी बहुत अभागे होंगे।<br>
+    या तो प्रण को तोड़ा होगा, या फिर रण से भागे होंगे॥ <span class="attribution">डॉ. अर्जुन सिसोदिया</span></p>
+</section>
+
+<section id="notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="0" hidden>
+    <p><a href="stream/dont-forget.html">Don't Forget.txt</a></p>
+</section>
+
 <p><a href="index.html">Home</a></p>
 
 <script>
@@ -136,6 +151,43 @@ for (const entry of document.querySelectorAll('p[data-date]')) {
     separator.textContent = '* * *'
     entry.append(separator)
 }
+
+const tablist = document.querySelector('[role="tablist"]')
+const tabs = Array.from(tablist.children)
+function selectTab(selected, focus = true) {
+    for (const tab of tabs) {
+        const active = tab === selected
+        tab.setAttribute('aria-selected', active)
+        tab.tabIndex = active ? 0 : -1
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active
+    }
+    if (focus) {
+        selected.focus()
+        const panel = selected.getAttribute('aria-controls')
+        history.replaceState(null, '', panel === 'quotes' ? location.pathname + location.search : '#' + panel)
+    }
+}
+tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(tab))
+    tab.addEventListener('keydown', event => {
+        const targets = {
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1
+        }
+        if (!(event.key in targets)) return
+        event.preventDefault()
+        selectTab(tabs[targets[event.key]])
+    })
+})
+function showCurrentTab() {
+    const panel = location.hash.slice(1)
+    selectTab(tabs.find(tab => tab.getAttribute('aria-controls') === panel) || tabs[0], false)
+}
+showCurrentTab()
+window.addEventListener('hashchange', showCurrentTab)
+tablist.hidden = false
 </script>
 
 <script src="popup.js"></script>

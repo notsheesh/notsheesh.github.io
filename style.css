@@ -42,6 +42,42 @@ body {
 
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
+.commonplace [role="tablist"]:not([hidden]) {
+  display: flex;
+  gap: 1.25em;
+  margin: 1em 0;
+}
+.commonplace [role="tab"] {
+  padding: 0.5em 0;
+  border: 0;
+  position: relative;
+  background: none;
+  font: inherit;
+  color: var(--link);
+  text-shadow: inherit;
+  cursor: pointer;
+}
+/* Fit whole rectangular dashes to each label, with a 2px gap. */
+.commonplace [role="tab"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0 -2px;
+  bottom: 3px;
+  height: 2px;
+  background: linear-gradient(to right, var(--dash, transparent) calc(100% - 2px), transparent 0)
+              left / 8px 100% round no-repeat;
+}
+.commonplace [role="tab"]:hover { --dash: var(--muted); }
+.commonplace [role="tab"][aria-selected="true"] {
+  color: var(--text);
+  --dash: currentColor;
+}
+
+.commonplace #notes p::before {
+  content: "* ";
+  position: relative;
+  top: 0.18em;
+}
 .commonplace p[data-date] { display: flow-root; }
 .commonplace .attribution {
   float: right;
