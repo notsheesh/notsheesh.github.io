@@ -157,7 +157,7 @@ a.star { color: var(--muted); }
 
 .page-header { display: flex; align-items: flex-start; }
 .page-header > :is(h1, h2) { min-width: 0; margin-inline-end: auto; padding-inline-end: 8px; }
-.font-toggle, .theme-toggle {
+.history-button, .font-toggle, .theme-toggle {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -174,17 +174,33 @@ a.star { color: var(--muted); }
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
-  .page-header > :is(.font-toggle, .theme-toggle) {
+  .page-header > :is(.history-button, .font-toggle, .theme-toggle) {
     width: 32px;
     height: 32px;
     margin-block: 6px;
     padding: 4px;
   }
 }
+.page-header .history-button {
+  font: bold 16px/1 var(--sans);
+  letter-spacing: -2px;
+  font-variant-ligatures: none;
+  transform: translate(-1px, -2px);
+}
+[data-font="serif"] .page-header .history-button {
+  font-family: var(--serif);
+  font-size: 17px;
+  transform: translate(-1px, -1px);
+}
+@media (min-resolution: 1.5dppx) {
+  .page-header .history-button { transform: translate(-1px, -1px); }
+}
+.history-button:disabled { opacity: .36; cursor: default; }
+.history-button:enabled:hover { color: var(--link); }
 .font-toggle { font: bold 17px var(--serif); transform: translateY(-0.5px); }
 [data-font="serif"] .font-toggle { font: 16px var(--sans); }
 .theme-toggle[hidden] { display: none; }
-.font-toggle:focus-visible, .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.history-button:focus-visible, .font-toggle:focus-visible, .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* Classic sun/moon shape from Theme Toggles (toggles.dev), MIT. */
 .theme-toggle__classic { fill: currentColor; overflow: visible; }
 .theme-toggle__classic circle { transform-origin: center; transition: transform 400ms; }
