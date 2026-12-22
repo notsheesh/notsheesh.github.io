@@ -18,7 +18,13 @@
   --popup: #ffffcc;
   --border: #000;
 }
-html { background: var(--background); color: var(--text); }
+html {
+  --sans: Verdana, "Noto Sans Devanagari", Helvetica, sans-serif;
+  --serif: "Anthropic Serif Variable", Georgia, "Times New Roman", "Noto Sans Devanagari", serif;
+  font: 12px var(--sans);
+  background: var(--background);
+  color: var(--text);
+}
 ::selection {
   background-color: var(--text);
   color: var(--background);
@@ -29,26 +35,28 @@ html { background: var(--background); color: var(--text); }
   text-shadow: var(--glow);
 }
 body {
-  font-family: Verdana, "Noto Sans Devanagari", Helvetica, sans-serif;
-  font-size: 12px;
+  font-size: 12.5px;
+  /* Measure the column in the root font so changing the reading font keeps controls in place. */
   max-width: 80ch;
+  max-width: 80rch;
   --page-margin: 8px;
   margin: var(--page-margin);
   overflow-wrap: anywhere;
   color: var(--text);
-  line-height: 1.4;
+  line-height: 1.4rem;
   background: var(--background);
 }
 
+[data-font="serif"] body { font-family: var(--serif); font-size: 14px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .commonplace [role="tablist"]:not([hidden]) {
   display: flex;
-  gap: 1.25em;
-  margin: 1em 0;
+  gap: 1.25rem;
+  margin: 1rem 0;
 }
 .commonplace [role="tab"] {
-  padding: 0.5em 0;
+  padding: 0.5rem 0;
   border: 0;
   position: relative;
   background: none;
@@ -93,7 +101,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   clear: both;
   text-align: center;
   color: var(--muted);
-  line-height: 2.9em;
+  line-height: 2.9rem;
 }
 @media (hover: hover) {
   /* Real paragraph padding lets a drag in the margin select text. */
@@ -114,9 +122,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   }
 }
 
-h1 { font-size: 1.5em; }
-h2 { font-size: 1.15em; margin-bottom: 0.2em; }
-p, ul { margin: 0.7em 0; }
+h1 { font-size: 1.5em; line-height: 2.1rem; margin-block: 1rem; }
+h2 { font-size: 1.15em; line-height: 1.61rem; margin-block: 0.95rem 0.23rem; }
+p, ul { margin: 0.7rem 0; }
 li ul { margin: 0; }
 code { word-break: break-all; }
 h2 + * { margin-top: 0; }
@@ -147,9 +155,10 @@ a:visited { color: var(--visited); }
 a.star { color: var(--muted); }
 :root:not([data-theme="light"]) :is(.manipal, .rit, .cmu, .nvidia) { color: var(--text); }
 
-.page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.page-header > :is(h1, h2) { min-width: 0; }
-.theme-toggle {
+.page-header { display: flex; align-items: flex-start; }
+.page-header > :is(h1, h2) { min-width: 0; margin-inline-end: auto; padding-inline-end: 8px; }
+.font-toggle, .theme-toggle {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -164,8 +173,18 @@ a.star { color: var(--muted); }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+@media (hover: hover) and (pointer: fine) {
+  .page-header > :is(.font-toggle, .theme-toggle) {
+    width: 32px;
+    height: 32px;
+    margin-block: 6px;
+    padding: 4px;
+  }
+}
+.font-toggle { font: bold 17px var(--serif); transform: translateY(-0.5px); }
+[data-font="serif"] .font-toggle { font: 16px var(--sans); }
 .theme-toggle[hidden] { display: none; }
-.theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.font-toggle:focus-visible, .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* Classic sun/moon shape from Theme Toggles (toggles.dev), MIT. */
 .theme-toggle__classic { fill: currentColor; overflow: visible; }
 .theme-toggle__classic circle { transform-origin: center; transition: transform 400ms; }

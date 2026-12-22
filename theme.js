@@ -1,33 +1,45 @@
-// Dark by default; a saved choice applies before the page is painted.
+// Apply saved preferences before the page is painted.
 (() => {
   const root = document.documentElement;
-  let theme = 'dark';
-  try {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light' || saved === 'dark') theme = saved;
-  } catch (_) { /* Storage may be unavailable in private browsing. */ }
-  root.dataset.theme = theme;
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const button = document.querySelector('.theme-toggle');
-    if (!button) return;
-    const update = () => {
-      const label = root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
-      button.setAttribute('aria-label', label);
-      button.title = label;
+  function preference(key, initial, alternate) {
+    const apply = value => {
+      root.dataset[key] = value === alternate ? alternate : initial;
     };
-    update();
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { apply(localStorage.getItem(key)); } catch (_) { apply(initial); }
+
+    return (button, labels) => {
+      const next = () => root.dataset[key] === initial ? alternate : initial;
+      const update = () => {
+        button.title = labels[next()];
+        button.setAttribute('aria-label', button.title);
+      };
       update();
-      try { localStorage.setItem('theme', root.dataset.theme); } catch (_) {}
-    });
-    window.addEventListener('storage', (event) => {
-      if (event.key === 'theme' || event.key === null) {
-        root.dataset.theme = event.newValue === 'light' ? 'light' : 'dark';
+      button.addEventListener('click', () => {
+        apply(next());
         update();
-      }
-    });
+        try { localStorage.setItem(key, root.dataset[key]); } catch (_) {}
+      });
+      window.addEventListener('storage', event => {
+        if (event.key !== key && event.key !== null) return;
+        apply(event.newValue);
+        update();
+      });
+    };
+  }
+
+  const bindTheme = preference('theme', 'dark', 'light');
+  const bindFont = preference('font', 'sans', 'serif');
+  document.addEventListener('DOMContentLoaded', () => {
+    const theme = document.querySelector('.theme-toggle');
+    if (!theme) return;
+    const font = document.createElement('button');
+    font.type = 'button';
+    font.className = 'font-toggle';
+    font.textContent = 'Aa';
+    bindFont(font, { sans: 'Switch to sans serif', serif: 'Switch to serif' });
+    bindTheme(theme, { dark: 'Switch to dark mode', light: 'Switch to light mode' });
+    theme.before(font);
+    theme.hidden = false;
   });
 })();
