@@ -15,7 +15,7 @@ import { webcrypto as c } from 'node:crypto'
 const [letterFile, pageArg] = process.argv.slice(2)
 if (!letterFile) { console.error('usage: node tools/encrypt_letter.mjs letter.txt [page.html]'); process.exit(1) }
 const pageFile = pageArg || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'stream', 'dont-forget.html')
-const WIDTH = 80, M = 131072, T = 4, P = 1   // WIDTH must match D.width in the page
+const M = 131072, T = 4, P = 1
 
 const letter = fs.readFileSync(letterFile, 'utf8').replace(/\r\n/g, '\n').replace(/\s+$/, '')
 let page = fs.readFileSync(pageFile, 'utf8')
@@ -26,21 +26,6 @@ if (!bundle) throw new Error('hash-wasm bundle not found in the page')
 const ctx = { WebAssembly, TextEncoder, TextDecoder, atob, btoa, console }
 vm.runInNewContext(bundle, ctx)
 const { argon2id } = ctx.hashwasm
-
-// same wrap as the page, so the stars and the decrypted letter share one grid
-function wrap(text, width) {
-    return text.split('\n').map(paragraph => {
-        const lines = []
-        let line = ''
-        for (const word of paragraph.match(/\S+\s*/g) || []) {
-            if (line && line.length + word.length > width) { lines.push(line); line = '' }
-            line += word
-            while (line.length > width) { lines.push(line.slice(0, width)); line = line.slice(width) }
-        }
-        lines.push(line)
-        return lines.join('\n')
-    }).join('\n')
-}
 
 // hidden password prompt (reads a plain line when stdin is not a terminal)
 function ask(prompt) {
@@ -76,8 +61,8 @@ const check = new TextDecoder().decode(await c.subtle.decrypt({ name: 'AES-GCM',
 if (check !== letter) throw new Error('round trip failed')
 
 const b64 = u => Buffer.from(u).toString('base64')
-const D = `const D = { salt: "${b64(salt)}", iv: "${b64(iv)}", ct: "${b64(ct)}", m: ${M}, t: ${T}, p: ${P}, width: ${WIDTH} }`
-const stars = wrap(letter, WIDTH).replace(/[^\n]/g, '*')
+const D = `const D = { salt: "${b64(salt)}", iv: "${b64(iv)}", ct: "${b64(ct)}", m: ${M}, t: ${T}, p: ${P} }`
+const stars = letter.replace(/[^\n]/g, '*')
 page = page.replace(/const D = \{[^}]*\}/, () => D).replace(/(<pre id="out">)[\s\S]*?(<\/pre>)/, (_, a, b) => a + stars + b)
 fs.writeFileSync(pageFile, page)
 console.log(`${pageFile}: encrypted ${letter.length} characters, round trip OK`)

@@ -26,13 +26,16 @@ html { background: var(--background); color: var(--text); }
 body {
   font-family: Verdana, "Noto Sans Devanagari", Helvetica, sans-serif;
   font-size: 12px;
-  margin-right: 25%;
+  max-width: 80ch;
+  margin: 8px;
+  overflow-wrap: anywhere;
   color: var(--text);
   line-height: 1.4;
   background: var(--background);
 }
 
-body.commonplace { max-width: 80ch; margin-right: 8px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .commonplace p[data-date] { display: flow-root; }
 .commonplace .attribution {
   float: right;
@@ -90,9 +93,6 @@ h2 + * { margin-top: 0; }
 #tip.has-img { width: 260px; }
 #tip img { display: block; width: 100%; height: auto; margin-bottom: 0.3em; }
 
-
-@media (max-width: 700px) { body { margin-right: 8px; } }
-
 a { color: var(--link); }
 a:visited { color: var(--visited); }
 a.star { color: var(--muted); }
@@ -128,10 +128,4 @@ a.star { color: var(--muted); }
 [data-theme="light"] .theme-toggle__classic clipPath path { transform: translate(-12px, 2px); }
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle__classic * { transition: none !important; }
-}
-
-/* Anchor the desktop toggle to the page edge, outside the text column. */
-@media (min-width: 701px) {
-  .page-header { min-height: 44px; }
-  .theme-toggle { position: absolute; top: 8px; right: 8px; }
 }
