@@ -108,13 +108,33 @@ async function decrypt(password) {
     return new TextDecoder().decode(plain)
 }
 
-// Every character scrambles at once, then all land on their final character together.
+// Advance the reveal each frame, independently of the slower glyph shuffle.
 function morph(finalText) {
     const id = ++frame, start = performance.now()
+    const changesPerSecond = 24, scrambleMs = 2000, revealMs = 8000
+    const chars = Array.from(finalText)
+    const display = chars.slice()
+    let lastStep = -1, settled = 0
     ;(function tick(now) {
         if (id !== frame) return
-        if (now - start >= 1100) { out.textContent = finalText; return }
-        out.textContent = [...finalText].map(c => c === '\n' ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join('')
+        const elapsed = Math.max(0, now - start)
+        if (elapsed >= scrambleMs + revealMs) { out.textContent = finalText; return }
+        const step = Math.floor(elapsed * changesPerSecond / 1000)
+        const progress = Math.max(0, elapsed - scrambleMs) / revealMs
+        const eased = progress * progress * (3 - 2 * progress)
+        const next = Math.floor(chars.length * eased)
+        const changed = next > settled || step > lastStep
+        while (settled < next) {
+            display[settled] = chars[settled]
+            settled++
+        }
+        if (step > lastStep) {
+            lastStep = step
+            for (let i = settled; i < chars.length; i++) {
+                if (chars[i] !== '\n') display[i] = GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+            }
+        }
+        if (changed) out.textContent = display.join('')
         requestAnimationFrame(tick)
     })(start)
 }
