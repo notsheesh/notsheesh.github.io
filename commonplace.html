@@ -127,6 +127,17 @@ The best way to predict the future is to invent it. <span class="attribution">Al
 
 <p><a href="index.html">Home</a></p>
 
+<script>
+// Each entry owns its selectable closing stars, including the last one.
+for (const entry of document.querySelectorAll('p[data-date]')) {
+    const separator = document.createElement('span')
+    separator.className = 'separator'
+    separator.setAttribute('aria-hidden', 'true')
+    separator.textContent = '* * *'
+    entry.append(separator)
+}
+</script>
+
 <script src="popup.js"></script>
 </body>
 </html>

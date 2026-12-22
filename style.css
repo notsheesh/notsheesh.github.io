@@ -19,6 +19,11 @@
   --border: #000;
 }
 html { background: var(--background); color: var(--text); }
+::selection {
+  background-color: var(--text);
+  color: var(--background);
+  text-shadow: none;
+}
 :root:not([data-theme="light"]) body {
   --glow: 0 0 3px rgb(255 153 0 / 24%);
   text-shadow: var(--glow);
@@ -27,7 +32,8 @@ body {
   font-family: Verdana, "Noto Sans Devanagari", Helvetica, sans-serif;
   font-size: 12px;
   max-width: 80ch;
-  margin: 8px;
+  --page-margin: 8px;
+  margin: var(--page-margin);
   overflow-wrap: anywhere;
   color: var(--text);
   line-height: 1.4;
@@ -44,16 +50,23 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   text-align: right;
 }
 .commonplace .attribution::before { content: "-- "; }
-.commonplace p[data-date]:has(+ p[data-date])::after {
-  content: "* * *";
-  content: "* * *" / "";
+.commonplace p[data-date]:has(+ p[data-date]) { margin-bottom: 0; }
+.commonplace p[data-date] + p[data-date] { margin-top: 0; }
+.commonplace .separator {
   display: block;
   clear: both;
   text-align: center;
   color: var(--muted);
-  padding-top: 0.8em;
+  line-height: 2.9em;
 }
 @media (hover: hover) {
+  /* Real paragraph padding lets a drag in the margin select text. */
+  :root:has(> body.commonplace) { container-type: inline-size; }
+  .commonplace p {
+    --right-space: calc(100cqw - 100% - var(--page-margin));
+    margin-inline: calc(-1 * var(--page-margin)) calc(-1 * var(--right-space));
+    padding-inline: var(--page-margin) var(--right-space);
+  }
   :root:not([data-theme="light"]) .commonplace p[data-date]:hover {
     color: #ff9f0a;
     text-shadow: 0 0 3px rgb(255 153 0 / 65%), 0 0 9px rgb(255 153 0 / 45%);
